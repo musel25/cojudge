@@ -5,6 +5,28 @@ async function expectProgressReady(page: Page) {
   await expect(page.getByLabel('Server save status')).toHaveCount(0);
 }
 
+test('a focused learner sees only the assigned warm-up list on a fresh device', async ({ browser, page }) => {
+  const context = await browser.newContext({ extraHTTPHeaders: { 'X-CoJudge-User': 'learner' } });
+  try {
+    const learner = await context.newPage();
+    await learner.goto('http://localhost:4175/?course=blind75');
+    await expect(learner.getByRole('heading', { name: 'Python warm-ups', exact: true })).toBeVisible();
+    await expect(learner.getByRole('button', { name: /^Choose a list/ })).toHaveCount(0);
+    await expect(learner.getByRole('link', { name: 'Assessments', exact: true })).toHaveCount(0);
+    await expect(learner.locator('tbody a[href^="/problems/"]')).toHaveCount(9);
+    await expect(learner.getByRole('link', { name: '1. Square Function', exact: true })).toBeVisible();
+    await expect(learner.getByRole('link', { name: '8. Look Up a Score', exact: true })).toBeVisible();
+    await learner.getByRole('link', { name: '9. Add Scores by Name', exact: true }).click();
+    await expect(learner).toHaveURL(/\/problems\/pns-34-add-scores-by-name/);
+
+    await page.goto('/?course=blind75');
+    await expect(page.getByRole('button', { name: /^Choose a list/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Assessments', exact: true })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test('restores before opening the editor and synchronizes real browser changes', async ({ page, browser, request }) => {
   const data = {
     solutions: { 'two-sum:python': '# saved solution from server' },
