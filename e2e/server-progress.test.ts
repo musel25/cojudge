@@ -5,7 +5,7 @@ async function expectProgressReady(page: Page) {
   await expect(page.getByLabel('Server save status')).toHaveCount(0);
 }
 
-test('a focused learner sees only the assigned warm-up list on a fresh device', async ({ browser, page }) => {
+test('a focused learner sees only the assigned warm-up list on a fresh device', async ({ browser, request }) => {
   const context = await browser.newContext({ extraHTTPHeaders: { 'X-CoJudge-User': 'learner' } });
   try {
     const learner = await context.newPage();
@@ -19,9 +19,14 @@ test('a focused learner sees only the assigned warm-up list on a fresh device', 
     await learner.getByRole('link', { name: '9. Add Scores by Name', exact: true }).click();
     await expect(learner).toHaveURL(/\/problems\/pns-34-add-scores-by-name/);
 
-    await page.goto('/?course=blind75');
-    await expect(page.getByRole('button', { name: /^Choose a list/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Assessments', exact: true })).toBeVisible();
+    // Check the regular home without starting the browser's progress sync.
+    const regular = await request.get('/__data.json?course=blind75');
+    expect(regular.ok()).toBeTruthy();
+    const values = (await regular.json()).nodes.at(-1).data;
+    const home = values[0];
+    expect(values[home.focusedCourse]).toBe(false);
+    expect(values[home.selectedCourseId]).toBe('blind75');
+    expect(values[home.courses].length).toBeGreaterThan(1);
   } finally {
     await context.close();
   }
