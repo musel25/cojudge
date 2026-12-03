@@ -1072,7 +1072,7 @@
 
 <div class="container">
     <div class="backup-toolbar">
-        {#if !$page.data.isDemoSite}<a href="assessments" class="btn">Assessments</a>{/if}
+        {#if !$page.data.isDemoSite && !data.focusedCourse}<a href="assessments" class="btn">Assessments</a>{/if}
         <Tooltip text={"Playground"} pos={"bottom"}>
             <a href="playground" class="btn playground-btn" aria-label="Playground">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; flex-shrink: 0;">
@@ -1226,7 +1226,7 @@
                             Game
                         </span>
                     </button>
-                    {#if !$page.data.isDemoSite}
+                    {#if !$page.data.isDemoSite && !data.focusedCourse}
                         <button
                             class="dropdown-item"
                             role="menuitem"
@@ -1411,7 +1411,7 @@
             </div>
         </div>
     {/if}
-    {#if !$page.data.isDemoSite}
+    {#if !$page.data.isDemoSite && !data.focusedCourse}
         <ManageProblemsModal open={showManageProblems} {contentDir} bind:card={manageProblemsCard} onClose={closeManageProblems} />
     {/if}
     {#if showDockerSettings && isDesktopMode && !$page.data.isDemoSite}
@@ -1530,6 +1530,9 @@
             {/if}
         </div>
     {/if}
+    {#if data.focusedCourse}
+        <h1>{data.selectedCourseInfo?.title}</h1>
+    {:else}
     <div class="course-navigation">
         <CoursePicker
             bind:this={coursePicker}
@@ -1570,6 +1573,7 @@
             {pendingCourseId}
             onSelect={selectLearningCourse}
         />
+    {/if}
     {/if}
     <div class="intro" class:stale={isCourseNavigating} aria-busy={isCourseNavigating || undefined}>
         <!-- Overall progress at top of intro -->
@@ -1642,6 +1646,9 @@
 
     {#each categoryKeys as key}
         <div class="group" class:stale={isCourseNavigating}>
+            {#if data.focusedCourse}
+                <h2 class="group-title">{pretty(key)}</h2>
+            {:else}
             <button
                 class="group-header {isGroupOpenMap[key] ? 'open' : ''}"
                 onclick={() => toggleGroup(key)}
@@ -1668,8 +1675,9 @@
                     </div>
                 </div>
             </button>
+            {/if}
 
-            {#if isGroupOpenMap[key]}
+            {#if data.focusedCourse || isGroupOpenMap[key]}
                 <div class="table-container">
                     <table class="problem-table">
                         <thead>

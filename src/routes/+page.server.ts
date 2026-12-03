@@ -15,6 +15,7 @@ import {
     getProblemSources
 } from '$lib/server/contentPaths';
 import { existsSync } from 'node:fs';
+import { env } from '$env/dynamic/private';
 import { LEARNING_PATH_COURSE_IDS } from '$lib/learningPath';
 import type { PageServerLoad } from './$types';
 
@@ -23,7 +24,21 @@ async function resolveContentDir(userDir: string, bundledDir: string): Promise<s
     return existsSync(userDir) ? userDir : bundledDir;
 }
 
-export const load: PageServerLoad = async ({ url }) => {
+function profileHomeCourse(profileId?: string): string | undefined {
+    const raw = env.COJUDGE_PROFILE_HOME_COURSES;
+    if (!profileId || !raw) return undefined;
+    try {
+        const assignments: unknown = JSON.parse(raw);
+        if (assignments && typeof assignments === 'object' && Object.hasOwn(assignments, profileId)) {
+            const course = (assignments as Record<string, unknown>)[profileId];
+            if (typeof course === 'string') return course;
+        }
+    } catch {
+        return undefined;
+    }
+}
+
+export const load: PageServerLoad = async ({ url, parent }) => {
     const coursesDir = await resolveContentDir(getCoursesDir(), getBundledCoursesDir());
     // Merge user (~/cojudge) and bundled content so newly shipped problems
     // still appear even before the next seed pass copies them over.
@@ -39,7 +54,10 @@ export const load: PageServerLoad = async ({ url }) => {
     courses.sort((a, b) =>
         (a.id === 'leetcode-1000' ? 1 : 0) - (b.id === 'leetcode-1000' ? 1 : 0) ||
         a.id.localeCompare(b.id));
-    const selectedCourse = selectCourse(courses, url.searchParams.get('course'));
+    const assignedCourseId = profileHomeCourse((await parent()).progressProfile?.id);
+    const assignedCourse = courses.find((course) => course.id === assignedCourseId);
+    const homeCourses = assignedCourse ? [assignedCourse] : courses;
+    const selectedCourse = assignedCourse ?? selectCourse(homeCourses, url.searchParams.get('course'));
 
     // Single pass over every problem (user copy wins, bundled fills gaps) and
     // without `statement.md`: statements were ~2/3 of the old `__data.json`
@@ -58,7 +76,7 @@ export const load: PageServerLoad = async ({ url }) => {
     // GET /api/content/modified instead of on every navigation.
     const selectedIds = [...new Set(problems.map((problem) => problem.id))];
     const [courseSources, problemSources] = await Promise.all([
-        getCourseSources(courses.map((course) => course.id)),
+        getCourseSources(homeCourses.map((course) => course.id)),
         getProblemSources(selectedIds)
     ]);
     const problemsWithSource = problems.map((problem) => ({
@@ -69,7 +87,7 @@ export const load: PageServerLoad = async ({ url }) => {
     // Bookmark lookups need the full catalog (bookmarks can span courses), but
     // without statements to keep the payload small. Problems from the selected
     // course reuse their source so badges still render in the Bookmarks view.
-    const allProblemsWithSource = allProblems
+    const allProblemsWithSource = (assignedCourse ? problems : allProblems)
         .map((problem) => ({
             ...problem,
             source: problemSources[problem.id] as 'custom' | 'modified' | 'bundled' | undefined
@@ -79,13 +97,14 @@ export const load: PageServerLoad = async ({ url }) => {
     return {
         // `"hidden": true` in courseinfo.json only sets the default; each viewer
         // chooses the visible tabs in the "Lists" menu (stored in the browser).
-        courses: courses.map((course) => ({
+        courses: homeCourses.map((course) => ({
             id: course.id, title: course.info.title, source: courseSources[course.id] ?? 'bundled',
             hidden: course.info.hidden === true,
             ...(LEARNING_PATH_COURSE_IDS.has(course.id) ? {
                 problemIds: orderProblemsForCourse(course.info, allProblems).map((problem) => problem.id)
             } : {})
         })),
+        focusedCourse: !!assignedCourse,
         selectedCourseId: selectedCourse?.id ?? null,
         selectedCourseInfo: selectedCourse?.info ?? null,
         problems: problemsWithSource,

@@ -1,0 +1,23 @@
+{
+  "title": "Python warm-ups",
+  "description": "Practice Python before Grind 75. Start at the top and read the Learn example before you attempt each exercise. Look Up a Score is extra practice before Add Scores by Name.",
+  "hidden": true,
+  "category-order": ["Functions and conditions", "Lists and loops", "Strings and sets", "Dictionaries"],
+  "problems-of-category": {
+    "Functions and conditions": ["pns-09-square-function", "pns-10-inside-a-range"],
+    "Lists and loops": ["pns-15-first-and-last", "pns-01-sum-even-numbers", "pns-02-count-matches"],
+    "Strings and sets": ["pns-25-count-vowels", "pns-29-count-unique-values"],
+    "Dictionaries": ["pns-33-look-up-a-score", "pns-34-add-scores-by-name"]
+  },
+  "problem-numbers": {
+    "pns-09-square-function": 1,
+    "pns-10-inside-a-range": 2,
+    "pns-15-first-and-last": 3,
+    "pns-01-sum-even-numbers": 4,
+    "pns-02-count-matches": 5,
+    "pns-25-count-vowels": 6,
+    "pns-29-count-unique-values": 7,
+    "pns-33-look-up-a-score": 8,
+    "pns-34-add-scores-by-name": 9
+  }
+}
