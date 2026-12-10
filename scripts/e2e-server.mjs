@@ -55,7 +55,8 @@ const child = spawn(process.execPath, ['build'], {
 		COJUDGE_SERVER_PROGRESS_DIR: suite === 'server-progress' ? join(directory, 'progress') : '',
 		COJUDGE_SERVER_PROGRESS_ORIGIN: suite === 'server-progress' ? origin : '',
 		COJUDGE_SERVER_PROGRESS_OWNER: suite === 'server-progress' ? 'musel' : '',
-		COJUDGE_SERVER_PROGRESS_USERS: suite === 'server-progress' ? 'musel,alessa' : '',
+		COJUDGE_SERVER_PROGRESS_USERS: suite === 'server-progress' ? 'musel,alessa,learner' : '',
+		COJUDGE_PROFILE_HOME_COURSES: suite === 'server-progress' ? '{"learner":"grind-python-warmups"}' : '',
 		ORIGIN: origin
 	}
 });
