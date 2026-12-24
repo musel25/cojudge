@@ -1,5 +1,9 @@
 # Cojudge agent guide
 
+For learner workflows, start with the [product guide](README.md). Use the ownership map below to locate the affected surface.
+
+For development, follow [environment setup](docs/DEVELOPMENT.md) and the verification table below. For content or language work, use the dedicated guides at the end.
+
 Cojudge is an offline-first code judge. It uses SvelteKit, TypeScript, Docker, and a Tauri desktop shell.
 
 ## Setup
